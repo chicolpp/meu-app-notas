@@ -2,10 +2,11 @@ import { Text, View } from '@/components/Themed'
 import * as SecureStore from "expo-secure-store"
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Platform, StyleSheet, TextInput, TouchableOpacity } from 'react-native'
+import { Platform, StyleSheet, TextInput, TouchableOpacity } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import api from '@/components/ApiClient/client'
+import AreaDeCarregamento from '@/components/Forms/AreaCarregamento'
 import { AnotacoesService } from '@/services/AnotaçõesService'
 
 type Usuario = {
@@ -36,7 +37,8 @@ export default function ModalScreen() {
   console.log("usuario: ", usuario)
 
   // GATILHO PARA DISPARAR AS FUNÇÕES
-    useEffect(() => {
+  useEffect(() => {
+    setControle(0)
     VerificarToken()
     
   }, []) 
@@ -279,11 +281,7 @@ export default function ModalScreen() {
 
       {/* ===== AREA DE CARREGAMENTO ===== */}
       {controle == 0 && (
-        <View style={styles.areaDeCarregamento}>
-          <ActivityIndicator size='large' color="#fff" />
-
-          <Text>Carregando...</Text>
-        </View>
+        <AreaDeCarregamento/>
       )}
 
     </SafeAreaView>
@@ -360,12 +358,6 @@ const styles = StyleSheet.create({
     fontSize: 16
   },
 
-  areaDeCarregamento: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 100
-  },
 
   areaTituloForms: {
     width: '80%',

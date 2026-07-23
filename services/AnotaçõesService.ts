@@ -25,24 +25,50 @@ export interface RespostaSincronizada{
 
 export const AnotacoesService = {
 
-    salvarAnotacoesLocalmente: (titulo: string, conteudo: string, cor: string): void => {
-        // se o titulo ou conteudo vier vazio
-        if(!titulo || titulo.trim() == ''){
-            // joga um error para não continuar rodando com o erro
-            throw new Error('O titulo não pode ser vazio!')
-        }else if(!conteudo || conteudo.trim() == ''){
-            throw new Error('O conteudo não pode ser vazio!')
+    // ================= INSERT, UPDATE E DELETE INFORMAÇÕES NO BANCO ====================
+
+    salvarAnotacoesLocalmente: ( titulo: string, conteudo: string, cor: string): void => {
+        try{
+
+            // se o titulo ou conteudo vier vazio
+            if(!titulo || titulo.trim() == ''){
+                // joga um error para não continuar rodando com o erro
+                throw new Error('O titulo não pode ser vazio!')
+            }else if(!conteudo || conteudo.trim() == ''){
+                throw new Error('O conteudo não pode ser vazio!')
+            }
+
+            const idUnico = Crypto.randomUUID()
+
+            // runSync serve para 
+            db.runSync(
+                `INSERT OR REPLACE INTO notas (id, titulo, conteudo, cor, sincronizado)
+                VALUES (?, ?, ?, ?, ?);`,
+                [idUnico, titulo, conteudo, cor, 0]
+            )
+        }catch(error){
+            console.log("Error ao fazer o salvamento! ", error)
         }
-
-        const idUnico = Crypto.randomUUID()
-
-        // runSync serve para 
-        db.runSync(
-            'INSERT INTO OR REPLACE notas (id, titulo, conteudo, cor, sincronizado) VALUES (?, ?, ? , ?, ?);',
-            [idUnico, titulo, conteudo, cor, 0]
-        )
     },
 
+    editarAnotacoesLocalmente: ( id: string ,titulo: string, conteudo: string, cor: string  ): void =>{
+        try{
+            console.log("\n\n UPDATE INICIADO! \n\n ID: ", id)
+         
+            if(!id){
+                throw new Error('Id Error ao enviar o ID. Está vazio!')
+            }
+
+            db.runSync(
+                `UPDATE notas SET titulo=?, conteudo=?, cor=? WHERE id=?;`,
+                [titulo, conteudo, cor, id]
+            )
+        }catch(error){
+            console.log("Error ao fazer o salvamento: ", error)
+        }
+    },
+
+    // ========= BUSCAR NOTAS ==========
     buscarTodasNotas: (): Notas [] =>{
         try{
             return db.getAllSync<Notas>('SELECT * FROM notas;');
@@ -53,7 +79,7 @@ export const AnotacoesService = {
         }
     },
 
-    buscarPorTitulo: (titulo: string): Notas | null =>{
+    buscarPorTitulo: (titulo: string ): Notas | null =>{
         try{
             return db.getFirstSync('SELECT * FROM notas WHERE titulo=?;', [titulo])
         }catch(error){
@@ -72,7 +98,7 @@ export const AnotacoesService = {
     },
 
 
-
+    // ========== SINCRONIZAÇÃO COM O BANCO DE DADOS  DE FORA ==============
     enviarSincronizado: (): Nota [] =>{
         try{
             const notas = db.getAllSync<Nota>(

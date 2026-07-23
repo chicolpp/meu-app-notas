@@ -54,8 +54,30 @@ function RootLayoutNav() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Configuração'}} />
+        
+        <Stack.Screen 
+        name="(tabs)" 
+        options={{
+           headerShown: false
+          }} 
+        />
+        
+        <Stack.Screen 
+        name="modal"
+        options={{
+           presentation: 'modal',
+            title: 'Sincronização'
+          }}
+        />
+        
+        <Stack.Screen 
+        name="editNota" 
+        options={{
+           presentation: 'modal',
+            title: 'Editar Nota'
+          }} 
+        />
+
       </Stack>
     </ThemeProvider>
   );
