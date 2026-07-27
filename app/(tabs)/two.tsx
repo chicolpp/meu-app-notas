@@ -14,6 +14,8 @@ export default function TabTwoScreen() {
   const [cor, setCor] = useState('')
 
 
+
+
   const salvarLocal = () => {
     // .trim() pra limpar os espaços no inicio e no fim da variável (NÃO AFETA OS ESPAÇOS DO MEIO)
     const tituloLimpo = titulo?.trim()
@@ -38,7 +40,13 @@ export default function TabTwoScreen() {
 
 
   return (
-    <SafeAreaView style={{height: '100%', width: '100%'}}>
+    <SafeAreaView 
+    style={{
+      height: '100%',
+      width: '100%',
+      marginBottom: 200
+
+    }}>
       <FormAnotacao
       titulo={titulo}
       conteudo={conteudo}

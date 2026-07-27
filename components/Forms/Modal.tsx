@@ -1,14 +1,14 @@
-import { SymbolView } from "expo-symbols"
-import React from "react"
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native"
+import { SymbolView } from "expo-symbols";
+import React from "react";
+import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 
 type modalProps = {
     titulo: string
 
     visible: boolean
-    onClose: () => void
-    onRender: () => React.ReactNode
+    onClose: () => void 
+    onRender: (...args: any[]) => React.ReactNode
 }
 
 
@@ -21,6 +21,9 @@ export default function ModalUI(
         onClose,
     } : modalProps){
 
+    if(titulo.length > 15){
+        throw new Error('Titulo muito grande para o modal')
+    }
 
     return (
         <Modal
@@ -33,6 +36,7 @@ export default function ModalUI(
         >
             <View style={styles.conteiner}>
                 <View style={styles.areaTitulo}>
+                    <View  ></View>
                     <Text style={styles.titulo}>{titulo}</Text>
                     <TouchableOpacity
                     style={styles.btnSair}
@@ -40,12 +44,14 @@ export default function ModalUI(
                     >
                         <SymbolView
                         name={{ios: 'xmark', android: 'close', web: 'close'}}
-                        size={30}
+                        tintColor={'#fff'}
+                        size={35}
                         />
                     </TouchableOpacity>
                 </View>
 
-                <View style={styles.areaConteudo}>
+
+                <View style={styles.areaConteudo}> 
                     {onRender()}
                 </View>
             </View>
@@ -63,7 +69,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
 
         width: 360,
-        height: '100%',
+        height: '40%',
         marginTop: 170
     },
     conteiner: {
@@ -72,38 +78,43 @@ const styles = StyleSheet.create({
         margin: 100,
         
         backgroundColor: '#475f96',
+        gap: 10,
 
         borderRadius: 50
     },
     areaTitulo: {
-        flex: 1,
+        height: 60,
         flexDirection: 'row',
-        gap: 30,
+        justifyContent: 'center',
+        alignItems: 'center',
 
-
-        width: '100%',
+        borderColor: '#fff',
     },
-    titulo: {
-        fontSize: 25,
-        fontFamily: 'System',
 
-        marginTop: 20,
-        marginLeft: 65
+    titulo: {
+        fontSize: 26,
+        fontFamily: 'Roboto_Largo',
+
+        marginTop: 15,
+        color: '#fff'
     },
     btnSair: {
+        position: 'absolute',
         alignItems: 'center',
-        width: 30,
-        height: 30,
+        width: 35,
+        height: 35,
 
         borderRadius: 30,
-
-        backgroundColor: '#bd2626'
+        marginTop: 12,
+        marginLeft: 270,
+        backgroundColor: '#dc4040'
     },
     areaConteudo: {
+        flex: 1,
+        backgroundColor: "#dfdfdf",
+        borderBottomEndRadius: 40,
+        borderBottomStartRadius: 40,
 
-        width: '100%',
-
-        
     },
     btn: {
 

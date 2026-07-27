@@ -42,7 +42,11 @@ export default function EditarNotas(){
     }
 
     return (
-        <SafeAreaView style={{height: '100%', width: '100%'}}>
+        <SafeAreaView style={{
+            height: '100%',
+            width: '100%',
+            marginBottom: 200
+            }}>
             <FormAnotacao 
             titulo={titulo}
             conteudo={conteudo}

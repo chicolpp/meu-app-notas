@@ -56,42 +56,73 @@ export const AnotacoesService = {
             console.log("\n\n UPDATE INICIADO! \n\n ID: ", id)
          
             if(!id){
-                throw new Error('Id Error ao enviar o ID. Está vazio!')
+                throw new Error( 'Id Error ao enviar o ID. Está vazio!' )
             }
 
             db.runSync(
                 `UPDATE notas SET titulo=?, conteudo=?, cor=? WHERE id=?;`,
                 [titulo, conteudo, cor, id]
             )
-        }catch(error){
+        }catch( error ){
             console.log("Error ao fazer o salvamento: ", error)
         }
     },
 
+    deletarNotasPeloId: ( id: string ) : void => {
+        try{
+            if( !id ){
+                throw new Error("Id Errado! Erro ao capturar o ID")
+            }
+
+            db.runSync (
+                `DELETE FROM notas WHERE id=? `, [ id ] 
+            )
+
+        }catch( error ){
+            console.log( 'Error ao deletar a nota!', error )
+        }
+    },
+
+    // Adicionar cor pelo ID
+    adicionarCor: (id: string, cor: string): void => {
+        try{
+            if(!id){
+                throw new Error("Id Errado! Erro ao capturar o ID")
+            }
+            db.runSync( 
+                `UPDATE notas SET cor=? WHERE id=?;`,
+                [cor, id]
+            )
+
+            console.log("Cor atualizada com sucesso!\n\n", "ID: ", id, "\nCor: ", cor)
+        }catch(error){
+            console.log('Error ao adicionar a cor', error)
+        }
+    },
     // ========= BUSCAR NOTAS ==========
     buscarTodasNotas: (): Notas [] =>{
         try{
             return db.getAllSync<Notas>('SELECT * FROM notas;');
             
-        }catch(error){
+        }catch( error ){
             console.log('erro ao buscar as notas:', error)
             return [];
         }
     },
 
-    buscarPorTitulo: (titulo: string ): Notas | null =>{
+    buscarPorTitulo: ( titulo: string ): Notas | null =>{
         try{
             return db.getFirstSync('SELECT * FROM notas WHERE titulo=?;', [titulo])
-        }catch(error){
+        }catch( error ){
             console.log('Erro ao buscar ao filtrar a nota: ', error)
             return null
         }
     },
 
-    buscarPorID: (id: string): Notas | null =>{
+    buscarPorID: ( id: string ): Notas | null =>{
         try{
             return db.getFirstSync('SELECT * FROM notas WHERE id=?;', [id])
-        }catch(error){
+        }catch( error ){
             console.log('Error ao selecionar a nota: ', error)
             return null
         }
@@ -142,16 +173,5 @@ export const AnotacoesService = {
 }
 
 
-    // ======= SITUACIONAIS DE DESENVOLVIMENTO ========
-export const SITUACIONAIS ={
-    deletarDbNotas: (): void => {
-        try{
-            db.execSync(
-                `DROP TABLE notas;`
-            )
-        }catch(error){
-            console.log('error: ', error)
-        }
-    }
-}
+
 

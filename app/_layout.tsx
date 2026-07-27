@@ -1,4 +1,3 @@
-import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
@@ -7,6 +6,8 @@ import 'react-native-reanimated';
 import { inicializarBanco } from '@/database/database';
 
 import { useColorScheme } from '@/components/useColorScheme';
+
+import { RobotoMono_100Thin, RobotoMono_400Regular, RobotoMono_700Bold, useFonts } from '@expo-google-fonts/roboto-mono';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -22,9 +23,13 @@ export const unstable_settings = {
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+
   const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
+    Roboto_finin: RobotoMono_100Thin,
+    Roboto_Regular: RobotoMono_400Regular,
+    Roboto_Largo: RobotoMono_700Bold
+
+  })
 
   useEffect(() =>{
     inicializarBanco()
@@ -37,7 +42,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (loaded) {
-      SplashScreen.hideAsync();
+      SplashScreen.hideAsync().catch(() => {});
     }
   }, [loaded]);
 
@@ -50,6 +55,7 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
+
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
