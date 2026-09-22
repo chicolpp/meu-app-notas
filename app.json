@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "meu-app-notas",
-    "slug": "meu-app-notas",
+    "name": "Anotation",
+    "slug": "Anotation",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -17,7 +17,9 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.Xiqo.Anotation",
+      "usesCleartextTraffic": true
     },
     "web": {
       "bundler": "metro",
@@ -35,10 +37,18 @@
         }
       ],
       "expo-font",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "5358f79c-dc55-4d09-96e6-dc00569230b3"
+      }
     }
   }
 }

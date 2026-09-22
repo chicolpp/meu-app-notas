@@ -1,3 +1,4 @@
+import { router, Theme, useTheme } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -8,6 +9,7 @@ type formAnotacao = {
     titulo: string,
     conteudo: string,
     cor: string,
+    limpar: boolean,
 
     setTitulo: (text: string) => void,
     setConteudo: (text: string) => void,
@@ -15,17 +17,25 @@ type formAnotacao = {
     onSalvar: (titulo: string, conteudo: string, cor: string) => void
 }
 
+
+
 export default function FormAnotacao(
     {
         titulo,
         conteudo,
         cor,
+        limpar,
         setTitulo,
         setConteudo,
         setCor,
         onSalvar
     }: formAnotacao
 ) {
+
+    const { colors } = useTheme()
+
+
+    const styles = CriarStyles(colors)
 
     const editor = useRef<RichEditor>(null);
     const [mostrarEditor, setMostrarEditor] = useState(false);
@@ -44,15 +54,25 @@ export default function FormAnotacao(
         setMostrarEditor(false);
     }
 
+    const limparEditor = (limpando: boolean) => {
+        if(limpando){
+            editor.current?.setContentHTML("")
+        }
+    }
+
+    useEffect(() => {
+        limparEditor(limpar)
+    }, [limpar])
+
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.form}>
                 <ScrollView style={styles.scrollView}>
                     <View style={styles.inputsArea}>
                         <TextInput
-                            style={styles.inputTitulo}
+                            style={[ styles.inputTitulo, { color: colors.text } ]}
                             placeholder='Digite o titulo...'
-                            placeholderTextColor={'#cccccc'}
+                            placeholderTextColor={colors.text}
                             maxLength={20}
                             value={titulo}
                             onChangeText={setTitulo}
@@ -70,8 +90,8 @@ export default function FormAnotacao(
                                 desligarEditor()
                             }}
                             editorStyle={{
-                                color: '#ececec',
-                                backgroundColor: '#000',
+                                color: colors.text as string,
+                                backgroundColor: colors.background as string,
                             }}
                         />
 
@@ -82,7 +102,13 @@ export default function FormAnotacao(
 
             <TouchableOpacity
                 style={styles.botaoVoador}
-                onPress={() => onSalvar(titulo, conteudo, cor)}
+                onPress={() => {
+                    onSalvar(titulo, conteudo, cor)
+
+                    router.push({
+                        pathname: "/(tabs)"
+                    })
+                }}
             >
                 <Text>
                     <SymbolView
@@ -103,13 +129,13 @@ export default function FormAnotacao(
                             actions.setUnderline,
                             actions.insertBulletsList,
                             actions.insertOrderedList,
-                            actions.insertLink,
+                            actions.checkboxList,
                         ]}
                         style={styles.toolbar}
-                        iconTint="#fcfcfc"
+                        iconTint={colors.text}
                         selectedIconTint="#1976D2"
                         selectedButtonStyle={{
-                            backgroundColor: "#d9ecff",
+                            backgroundColor: colors.background,
                             borderRadius: 10,
                         }}
                     />
@@ -120,7 +146,8 @@ export default function FormAnotacao(
     );
 }
 
-const styles = StyleSheet.create({
+const CriarStyles = (colors: Theme["colors"]) => 
+    StyleSheet.create({
     container: {
         flex: 1,
         flexDirection: 'row',
@@ -136,8 +163,9 @@ const styles = StyleSheet.create({
         height: 50,
     },
     toolbar: {
-        color: 'white',
-        backgroundColor: '#000'
+        top: 0,
+        color: colors.text,
+        backgroundColor: colors.background
     },
     title: {
         fontSize: 20,
@@ -166,7 +194,6 @@ const styles = StyleSheet.create({
         fontSize: 23,
         fontFamily: 'Roboto_Regular',
         borderRadius: 10,
-        color: '#cccccc'
     },
     inputTextPrincipal: {
         width: '100%',

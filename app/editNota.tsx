@@ -15,6 +15,7 @@ export default function EditarNotas(){
     const [ titulo, setTitulo ] = useState("")
     const [ conteudo, setConteudo ] = useState("")
     const [  cor, setCor ] = useState("")
+    const [ limpar, setLimpar] = useState(false)
 
 
     useEffect(() =>{
@@ -51,6 +52,7 @@ export default function EditarNotas(){
             titulo={titulo}
             conteudo={conteudo}
             cor={cor}
+            limpar={limpar}
             setTitulo={setTitulo}
             setConteudo={setConteudo}
             setCor={setCor}

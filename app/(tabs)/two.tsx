@@ -12,9 +12,7 @@ export default function TabTwoScreen() {
   const [titulo, setTitulo] = useState('')
   const [conteudo, setConteudo] = useState('')
   const [cor, setCor] = useState('')
-
-
-
+  const [limpar, setLimpar] = useState(false)
 
   const salvarLocal = () => {
     // .trim() pra limpar os espaços no inicio e no fim da variável (NÃO AFETA OS ESPAÇOS DO MEIO)
@@ -28,9 +26,9 @@ export default function TabTwoScreen() {
     }  
     try{
       AnotacoesService.salvarAnotacoesLocalmente(tituloLimpo, conteudoLimpo, cor)
-      Alert.alert('Sucesso', 'Salvo no dispositivo! e pronto para a sincronizar.')
       setTitulo('')
       setConteudo('')
+      setLimpar(true)
       setCor('')
     }catch(error: unknown){
       const mensagemErro = error instanceof Error ? error.message : 'Falha ao salvar'
@@ -45,12 +43,14 @@ export default function TabTwoScreen() {
       height: '100%',
       width: '100%',
       marginBottom: 200
+      }}>
 
-    }}>
+
       <FormAnotacao
       titulo={titulo}
       conteudo={conteudo}
       cor={cor}
+      limpar={limpar}
       setTitulo={setTitulo}
       setConteudo={setConteudo}
       setCor={setCor}

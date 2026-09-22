@@ -71,9 +71,10 @@ function RootLayoutNav() {
         <Stack.Screen 
         name="modal"
         options={{
-           presentation: 'modal',
-            title: 'Sincronização'
-          }}
+            presentation: 'modal',
+            title: 'Sincronização',
+        }}
+        
         />
         
         <Stack.Screen 
@@ -82,6 +83,16 @@ function RootLayoutNav() {
            presentation: 'modal',
             title: 'Editar Nota'
           }} 
+        />
+
+        <Stack.Screen
+        name="categorias"
+        options={
+          {
+            presentation: 'modal',
+            title: 'Categorias'
+          }
+        }
         />
 
       </Stack>

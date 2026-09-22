@@ -2,6 +2,7 @@ import { Link, Tabs } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Pressable } from 'react-native';
 
+import { View } from '@/components/Themed';
 import { useClientOnlyValue } from '@/components/useClientOnlyValue';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
@@ -31,18 +32,43 @@ export default function TabLayout() {
             />
           ),
           headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable style={{ marginRight: 15 }}>
-                {({ pressed }) => (
-                  <SymbolView
-                    name={{ ios: 'info.circle', android: 'account_circle', web: 'info' }}
-                    size={25}
-                    tintColor={Colors[colorScheme].text}
-                    style={{ opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
+            <View style={
+              {
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 15
+              }
+            }>
+
+              <Link href="/categorias" asChild >
+                <Pressable>
+                  {({ pressed }) => (
+                    <SymbolView 
+                      name={{ios: 'rectangle.3.group', android: 'ad_group', web: 'ad_group'}}
+                      size={25}
+                      tintColor={Colors[colorScheme].text}
+                      style={{ opacity: pressed ? 0.5 : 1 }}
+                    />
+                  )}
+                </Pressable>
+              
+              </Link>
+              
+              <Link href="/modal" asChild>
+                <Pressable style={{ marginRight: 15 }}>
+                  {({ pressed }) => (
+                    <SymbolView
+                      name={{ ios: 'info.circle', android: 'account_circle', web: 'info' }}
+                      size={25}
+                      tintColor={Colors[colorScheme].text}
+                      style={{ opacity: pressed ? 0.5 : 1 }}
+                    />
+                  )}
+                </Pressable>
+              </Link>
+
+            </View>
+
           ),
         }}
       />

@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import api from '@/components/ApiClient/client'
 import AreaDeCarregamento from '@/components/Forms/AreaCarregamento'
 import { AnotacoesService } from '@/services/AnotaçõesService'
+import { SymbolView } from 'expo-symbols'
 
 type Usuario = {
   id: number,
@@ -54,7 +55,6 @@ export default function ModalScreen() {
 
   // == LOGIN
   async function LoginAnotacoes(){
-      console.log("Token verificado!")
     try{
       const resposta = await api.post( 
         "/usuarios/login",
@@ -65,6 +65,8 @@ export default function ModalScreen() {
       )
       await SecureStore.setItemAsync("token", resposta.data.token )
       console.log("Conexão Realizada com sucesso!: ",resposta.data)
+      VerificarToken()
+
     }catch (error: any) {
         console.log("=====================\n Erro: Login \n")
         console.log(" Mensagem:", error.message)
@@ -77,8 +79,11 @@ export default function ModalScreen() {
   async function VerificarToken() {
     
     const token = await SecureStore.getItemAsync("token")
+    console.log("token", token)
     if(!token){
-          return console.log("Inválido:", "SEM ACESSO!")
+        setControle(1)
+        console.log("Inválido:", "SEM ACESSO!")
+        return
     }
     
     try{
@@ -119,10 +124,12 @@ export default function ModalScreen() {
       console.log("\n\n\n========= Sincronização INICIADA =============")
       const token = await SecureStore.getItemAsync("token")
       if(!token){
-            return console.log("Inválido:", "Sem a permissão necessária para acessar essa area!")
+        console.log("Inválido:", "Sem a permissão necessária para acessar essa area!")
       }
 
         const notas = AnotacoesService.enviarSincronizado()
+        console.log("notas: ", notas)
+
 
         const notasSincronizadas = await api.post(
           "/notes/enviarDados",
@@ -145,7 +152,6 @@ export default function ModalScreen() {
         console.log("Notas Atulizadas: ", notasSincronizadas.data.updateNotes)
         console.log("Notas Criadas: ", notasSincronizadas.data.creationNotes)
         
-
     }catch(error: any){
       console.log("Mensagem:", error.message)
       console.log("Status:", error.response?.status)
@@ -219,6 +225,11 @@ export default function ModalScreen() {
           {/* Area do Titulo */}
           <View style={styles.tituloArea}>
             <Text style={styles.title}>Login</Text>
+            <SymbolView 
+            name={{ios: 'person.fill.viewfinder', android: 'person_search', web: 'person_search'}}
+            tintColor={'white'}
+            size={35}
+            />
           </View>
 
           {/* Area dos Inputs */}
@@ -226,7 +237,7 @@ export default function ModalScreen() {
             <TextInput
             style={styles.inputComun}
             maxLength={10}
-            placeholder='Digite o nome do usuario'
+            placeholder='Digite o nome do usuario...'
             placeholderTextColor={'black'}
             value={nome}
             onChangeText={setNome}
@@ -234,7 +245,7 @@ export default function ModalScreen() {
             <TextInput
             style={styles.inputComun}
             maxLength={10}
-            placeholder='Digite sua senha'
+            placeholder='Digite a senha...'
             placeholderTextColor={'black'}
             value={senha}
             onChangeText={setSenha}
@@ -246,6 +257,11 @@ export default function ModalScreen() {
             onPress={LoginAnotacoes}
             >
               <Text style={styles.btnText}>Salvar</Text>
+              <SymbolView 
+              name={{ ios: 'lock.open', android: 'login', web: 'login' }}
+              size={35}
+              tintColor={'white'}
+              />
             </TouchableOpacity>
           </View>
           
@@ -263,16 +279,44 @@ export default function ModalScreen() {
           <View style={[styles.inputsArea, ]}>
 
             <View style={styles.areaTituloForms}>
-              <Text style={[styles.title, {fontSize: 16}]}>Sincronização De Dados</Text>
+              <Text style={[styles.title, {fontSize: 20, borderBottomWidth: 1, borderBottomColor: 'white'}]}>Sincronização De Dados</Text>
             </View>
 
-            <View style={styles.botoesSincro}>
-              <TouchableOpacity style={styles.botao} onPress={SincronizacaoDeDadosAdicionar}>
-                <Text style={styles.btnText}>Enviar Notas Para Nuvem</Text>
+            <View style={[styles.botoesSincro, {width: 300}]}>
+              <TouchableOpacity style={[styles.botao, {width: 250} ]} onPress={SincronizacaoDeDadosAdicionar}>
+                <Text style={[styles.btnText, {fontSize: 16}]}>Enviar Notas Para Nuvem</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity onPress={SincronizacaoDeDadosSalvar} style={styles.botao}>
-                <Text style={[styles.btnText, {fontSize: 14}]}>Sincronizar Notas Localmente</Text>
+              <TouchableOpacity onPress={SincronizacaoDeDadosSalvar} style={[styles.botao, {width: 280} ]}>
+                <Text style={[styles.btnText, {fontSize: 16}]}>Sincronizar Notas Localmente</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+              style={{
+                position: 'absolute',
+                top: 165,
+                right: -10,
+
+                borderRadius: 30,
+                borderWidth: 1.2,
+                borderColor: '#000',
+                backgroundColor: '#d33b3bed',
+                width: 50,
+                height: 50,
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+              onPress={async () => { 
+                try {
+                  await SecureStore.deleteItemAsync('token')
+                  VerificarToken()
+                }catch(error){
+                  console.log('Error ao deletar o token', error)
+                }
+                }}
+              >
+                <Text
+                >Sair ?</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -305,21 +349,26 @@ const styles = StyleSheet.create({
     maxHeight: '75%'
   },
   tituloArea: {
+    flexDirection: "row",
+    justifyContent: 'center',
     marginTop: 10, 
     padding: 20,      
     alignItems: 'center',  
     backgroundColor: '#4f6273',
     width: '90%',
 
+    borderRadius: 30,
     borderBottomWidth: 1,
     borderBottomColor: '#ffff'
 
   },
   title: {
+    fontFamily: 'Roboto_Largo',
     fontSize: 24,      
-    fontWeight: 'bold',
     color: 'white',
     textAlign: 'center',
+
+
   },
   inputsArea: {
     width: '100%',
@@ -327,9 +376,13 @@ const styles = StyleSheet.create({
                
     backgroundColor: '#4f6273',
     textAlign: 'center',
-    
+    gap: 10
   },
   inputComun: {
+    textAlign: 'center',
+    textAlignVertical: 'center',
+
+    fontFamily: 'Roboto_Regular',
     width: '80%',
     fontSize: 16,
     color: 'black',
@@ -344,23 +397,33 @@ const styles = StyleSheet.create({
     backgroundColor: '#4f6273'
   },
   botao: {
+
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignContent: 'center',
+    textAlign: 'center',
+    gap: 10,
+
     width: 200,
     height: 50,
     backgroundColor: '#4264ac',
     borderRadius: 50,
+    borderWidth: 1,
+    borderColor: '#000',
 
     alignItems: 'center',
-    justifyContent: 'center',
     
   },
 
   btnText: {
-    fontSize: 16
+    fontFamily: 'Roboto_Largo',
+    fontSize: 18
   },
 
 
   areaTituloForms: {
     width: '80%',
+    fontFamily: 'Roboto_Regular',
 
     backgroundColor: '#4f6273',
   },
@@ -371,6 +434,7 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 20,
 
+    fontFamily: 'Roboto_Regular',
     alignItems: 'center',
     justifyContent: 'center',
 

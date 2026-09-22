@@ -12,8 +12,16 @@ export function inicializarBanco(){
                 titulo TEXT NOT NULL,
                 conteudo TEXT NOT NULL,
                 cor TEXT NOT NULL,
+                categoriaID TEXT NOT NULL,
                 sincronizado INTEGER NOT NULL
-            );            
+            );    
+            
+            CREATE TABLE IF NOT EXISTS categorias (
+                id TEXT PRIMARY KEY NOT NULL,
+                nome TEXT NOT NULL,
+                cor TEXT NOT NULL,
+                sincronizado INTEGER NOT NULL
+            );
 
         `)
         console.log("\n\nBANCO CRIADO\n\n")
